@@ -399,6 +399,10 @@ spec:
             successThreshold: 1
             timeoutSeconds: {{ .Values.probes.startup.timeoutSeconds }}
           {{- end }}
+          {{- with .Values.lifecycle }}
+          lifecycle:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
           volumeMounts:
           - mountPath: /etc/pihole
             name: config
@@ -461,6 +465,9 @@ spec:
     {{- end }}
     {{- if .Values.priorityClassName }}
       priorityClassName: "{{ .Values.priorityClassName }}"
+    {{- end }}
+    {{- with .Values.terminationGracePeriodSeconds }}
+      terminationGracePeriodSeconds: {{ . }}
     {{- end }}
     {{- with .Values.topologySpreadConstraints }}
       topologySpreadConstraints:

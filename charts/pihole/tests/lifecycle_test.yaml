@@ -1,0 +1,54 @@
+suite: lifecycle and termination grace
+templates:
+  - templates/deployment.yaml
+  - templates/configmap.yaml
+  - templates/configmap-adlists.yaml
+  - templates/configmap-allowed.yaml
+  - templates/configmap-denied.yaml
+  - templates/configmap-regex.yaml
+  - templates/configmap-static-dhcp.yaml
+release:
+  name: pihole
+tests:
+  - it: sets no lifecycle and no termination grace by default
+    template: templates/deployment.yaml
+    asserts:
+      - notExists:
+          path: spec.template.spec.containers[?(@.name == "pihole")].lifecycle
+      - notExists:
+          path: spec.template.spec.terminationGracePeriodSeconds
+
+  - it: renders a preStop hook on the Pi-hole container only
+    template: templates/deployment.yaml
+    set:
+      lifecycle:
+        preStop:
+          exec:
+            command: ["/bin/sh", "-c", "sleep 10"]
+    asserts:
+      - equal:
+          path: spec.template.spec.containers[?(@.name == "pihole")].lifecycle.preStop.exec.command
+          value: ["/bin/sh", "-c", "sleep 10"]
+
+  - it: keeps the lifecycle off the dnscrypt-proxy sidecar
+    template: templates/deployment.yaml
+    set:
+      doh.enabled: true
+      lifecycle:
+        preStop:
+          exec:
+            command: ["/bin/sh", "-c", "sleep 10"]
+    asserts:
+      - notExists:
+          path: spec.template.spec.containers[?(@.name == "dnscrypt-proxy")].lifecycle
+      - exists:
+          path: spec.template.spec.containers[?(@.name == "pihole")].lifecycle.preStop
+
+  - it: sets terminationGracePeriodSeconds on the pod
+    template: templates/deployment.yaml
+    set:
+      terminationGracePeriodSeconds: 45
+    asserts:
+      - equal:
+          path: spec.template.spec.terminationGracePeriodSeconds
+          value: 45
