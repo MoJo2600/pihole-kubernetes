@@ -348,6 +348,18 @@ nodeSelector: {}
 # -- Toleration
 tolerations: []
 
+# -- Lifecycle hooks for the Pi-hole container, e.g. a preStop delay so Pi-hole keeps answering
+# DNS while the pod is removed from Service endpoints (load balancer / VIP failover) on rollouts
+# and evictions. Pi-hole stops answering as soon as it gets SIGTERM.
+lifecycle: {}
+  # preStop:
+  #   exec:
+  #     command: ["/bin/sh", "-c", "sleep 10"]
+
+# -- (int) Pod terminationGracePeriodSeconds. Leave empty for the Kubernetes default (30).
+# Must be longer than any preStop delay set in `lifecycle`.
+terminationGracePeriodSeconds:
+
 # -- Specify a priorityClassName
 # priorityClassName: ""
 

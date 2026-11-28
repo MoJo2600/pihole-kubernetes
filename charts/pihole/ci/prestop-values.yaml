@@ -1,0 +1,6 @@
+# preStop delay on the Pi-hole container, with a termination grace above it.
+lifecycle:
+  preStop:
+    exec:
+      command: ["/bin/sh", "-c", "sleep 5"]
+terminationGracePeriodSeconds: 20

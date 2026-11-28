@@ -704,6 +704,7 @@ The following table lists the configurable parameters of the pihole chart and th
 | ingress.enabled | bool | `false` | Generate a Ingress resource |
 | ingress.extraLabels | object | `{}` | Labels for the ingress, e.g. for the external-dns `--label-filter` |
 | ingress.pathType | string | `"Prefix"` | `Prefix` works with every ingress controller; `ImplementationSpecific` is regex or exact match on some (e.g. Cilium) |
+| lifecycle | object | `{}` | Lifecycle hooks for the Pi-hole container, e.g. a preStop delay so Pi-hole keeps answering DNS while the pod is removed from Service endpoints (load balancer / VIP failover) on rollouts and evictions. Pi-hole stops answering as soon as it gets SIGTERM. |
 | maxSurge | int | `1` | The maximum number of Pods that can be created over the desired number of `ReplicaSet` during updating. |
 | maxUnavailable | int | `1` | The maximum number of Pods that can be unavailable during updating |
 | monitoring.podMonitor | object | `{"enabled":false,"metricRelabelings":[],"relabelings":[]}` | PodMonitor for the Prometheus Operator. Without the operator, use prometheus.io scrape annotations in `podAnnotations` instead |
@@ -823,6 +824,7 @@ The following table lists the configurable parameters of the pihole chart and th
 | serviceWeb.loadBalancerIPv6 | string | `""` | A fixed `spec.loadBalancerIP` for the IPv6 web interface Service (`dualStack.splitLoadBalancer: true` only). DEPRECATED in Kubernetes 1.24+. |
 | serviceWeb.type | string | `"ClusterIP"` | `spec.type` for the web interface Service |
 | strategyType | string | `""` | The `spec.strategy.type` for updates. Empty (default) picks it automatically: `Recreate` with a persistent volume, `hostNetwork` or `dnsHostPort` (the new pod could not start next to the old one, or two Pi-holes would share one gravity.db), otherwise `RollingUpdate`. Set `RollingUpdate` or `Recreate` to force one. |
+| terminationGracePeriodSeconds | int | `nil` | Pod terminationGracePeriodSeconds. Leave empty for the Kubernetes default (30). Must be longer than any preStop delay set in `lifecycle`. |
 | tolerations | list | `[]` | Toleration |
 | topologySpreadConstraints | list | `[]` | Specify a priorityClassName priorityClassName: "" Reference: https://kubernetes.io/docs/concepts/workloads/pods/pod-topology-spread-constraints/ |
 | virtualHost | string | `"pi.hole"` | Domain of the web interface. Sets Pi-hole's `webserver.domain` (FTLCONF_webserver_domain) and is added to `ingress.hosts`. Since FTL v6.8, `/` on any other host name returns 404 unless `webserver.serve_all` is enabled. Set to "" to leave both untouched. |
