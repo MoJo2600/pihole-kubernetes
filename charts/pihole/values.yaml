@@ -150,6 +150,11 @@ serviceWeb:
   # -- `spec.externalTrafficPolicy` for the web interface Service
   externalTrafficPolicy: Local
 
+  # -- `spec.sessionAffinity` for the web interface Service. Set to `ClientIP` with `replicaCount` greater than 1, so a client always reaches the same pod and stays logged in. Empty (default): not set
+  sessionAffinity: ""
+  # -- `spec.sessionAffinityConfig` for the web interface Service, e.g. `clientIP.timeoutSeconds`. Only valid with `sessionAffinity: ClientIP`
+  sessionAffinityConfig: {}
+
   # -- A fixed `spec.loadBalancerIP` for the web interface Service. DEPRECATED in Kubernetes 1.24+. Use `annotations` with your cloud provider's annotation instead (e.g., `metallb.universe.tf/loadBalancerIPs` for MetalLB).
   loadBalancerIP: ""
   # -- A fixed `spec.loadBalancerIP` for the IPv6 web interface Service (`dualStack.splitLoadBalancer: true` only). DEPRECATED in Kubernetes 1.24+.

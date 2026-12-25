@@ -35,6 +35,57 @@ tests:
       - hasDocuments:
           count: 0
 
+  - it: sets no session affinity on the web service by default
+    template: templates/service-web.yaml
+    documentIndex: 0
+    asserts:
+      - notExists:
+          path: spec.sessionAffinity
+      - notExists:
+          path: spec.sessionAffinityConfig
+
+  - it: sets serviceWeb.sessionAffinity and sessionAffinityConfig on the web service
+    template: templates/service-web.yaml
+    set:
+      serviceWeb.sessionAffinity: ClientIP
+      serviceWeb.sessionAffinityConfig:
+        clientIP:
+          timeoutSeconds: 3600
+    documentIndex: 0
+    asserts:
+      - equal:
+          path: spec.sessionAffinity
+          value: ClientIP
+      - equal:
+          path: spec.sessionAffinityConfig
+          value:
+            clientIP:
+              timeoutSeconds: 3600
+
+  - it: sets the session affinity on the separate IPv6 web service too
+    template: templates/service-web.yaml
+    set:
+      dualStack.enabled: true
+      dualStack.splitLoadBalancer: true
+      serviceWeb.type: LoadBalancer
+      serviceWeb.sessionAffinity: ClientIP
+      serviceWeb.sessionAffinityConfig:
+        clientIP:
+          timeoutSeconds: 3600
+    documentIndex: 1
+    asserts:
+      - equal:
+          path: metadata.name
+          value: pihole-web-ipv6
+      - equal:
+          path: spec.sessionAffinity
+          value: ClientIP
+      - equal:
+          path: spec.sessionAffinityConfig
+          value:
+            clientIP:
+              timeoutSeconds: 3600
+
   - it: adds virtualHost to the ingress hosts exactly once
     template: templates/ingress.yaml
     set:

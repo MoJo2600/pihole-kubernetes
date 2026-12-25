@@ -805,7 +805,7 @@ The following table lists the configurable parameters of the pihole chart and th
 | serviceDns.nodePort | string | `""` | Optional node port for the DNS service |
 | serviceDns.port | int | `53` | The port of the DNS service |
 | serviceDns.type | string | `"ClusterIP"` | `spec.type` for the DNS Service. `ClusterIP` is only reachable inside the cluster; to serve your network use `LoadBalancer` (or `hostNetwork`), see "Making DNS reachable on port 53" in the README |
-| serviceWeb | object | `{"annotations":{},"annotationsIPv6":{},"externalTrafficPolicy":"Local","extraLabels":{},"http":{"enabled":true,"nodePort":"","port":80},"https":{"enabled":true,"nodePort":"","port":443},"loadBalancerClass":"","loadBalancerIP":"","loadBalancerIPv6":"","type":"ClusterIP"}` | Configuration for the web interface service |
+| serviceWeb | object | `{"annotations":{},"annotationsIPv6":{},"externalTrafficPolicy":"Local","extraLabels":{},"http":{"enabled":true,"nodePort":"","port":80},"https":{"enabled":true,"nodePort":"","port":443},"loadBalancerClass":"","loadBalancerIP":"","loadBalancerIPv6":"","sessionAffinity":"","sessionAffinityConfig":{},"type":"ClusterIP"}` | Configuration for the web interface service |
 | serviceWeb.annotations | object | `{}` | Annotations for the web interface service |
 | serviceWeb.annotationsIPv6 | object | `{}` | Annotations for the separate IPv6 web interface Service (`dualStack.enabled` with `splitLoadBalancer: true`), merged over `annotations`. Use it for per-family settings such as `io.cilium/lb-ipam-ips` or `metallb.io/loadBalancerIPs`. |
 | serviceWeb.externalTrafficPolicy | string | `"Local"` | `spec.externalTrafficPolicy` for the web interface Service |
@@ -821,6 +821,8 @@ The following table lists the configurable parameters of the pihole chart and th
 | serviceWeb.loadBalancerClass | string | `""` | `spec.loadBalancerClass` for the web interface Service. Only used if type is LoadBalancer. |
 | serviceWeb.loadBalancerIP | string | `""` | A fixed `spec.loadBalancerIP` for the web interface Service. DEPRECATED in Kubernetes 1.24+. Use `annotations` with your cloud provider's annotation instead (e.g., `metallb.universe.tf/loadBalancerIPs` for MetalLB). |
 | serviceWeb.loadBalancerIPv6 | string | `""` | A fixed `spec.loadBalancerIP` for the IPv6 web interface Service (`dualStack.splitLoadBalancer: true` only). DEPRECATED in Kubernetes 1.24+. |
+| serviceWeb.sessionAffinity | string | `""` | `spec.sessionAffinity` for the web interface Service. Set to `ClientIP` with `replicaCount` greater than 1, so a client always reaches the same pod and stays logged in. Empty (default): not set |
+| serviceWeb.sessionAffinityConfig | object | `{}` | `spec.sessionAffinityConfig` for the web interface Service, e.g. `clientIP.timeoutSeconds`. Only valid with `sessionAffinity: ClientIP` |
 | serviceWeb.type | string | `"ClusterIP"` | `spec.type` for the web interface Service |
 | strategyType | string | `""` | The `spec.strategy.type` for updates. Empty (default) picks it automatically: `Recreate` with a persistent volume, `hostNetwork` or `dnsHostPort` (the new pod could not start next to the old one, or two Pi-holes would share one gravity.db), otherwise `RollingUpdate`. Set `RollingUpdate` or `Recreate` to force one. |
 | tolerations | list | `[]` | Toleration |
